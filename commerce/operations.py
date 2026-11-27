@@ -29,7 +29,7 @@ def login(request):
             if user.status == "pending":
                 return redirect("seller_application")
             target = request.GET.get("next", "")
-            if target.startswith("/") and url_has_allowed_host_and_scheme(target, allowed_hosts={request.get_host()}):
+            if target.startswith("/") and url_has_allowed_host_and_scheme(target, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
                 return redirect(target)
             return redirect("owner_dashboard" if user.role == "owner" else "seller_dashboard")
         messages.error(request, error)
@@ -166,7 +166,7 @@ def seller_delivery_settings(request):
     profile = get_object_or_404(SellerProfile, user=staff_account(request))
     if request.method == "POST":
         pins = sorted(set(filter(None, re.split(r"[,\s]+", request.POST.get("serviceable_pincodes", "")))))
-        days = integer(request.POST.get("return_window_days", "7"), 0, 30)
+        days = integer(request.POST.get("return_window_days") or "7", 0, 30)
         if len(pins) > 500 or any(not re.fullmatch(r"[1-9][0-9]{5}", pin) for pin in pins) or days is None:
             messages.error(request, "Enter up to 500 six-digit Indian PIN codes and a return window of 0–30 days.")
         else:
@@ -295,7 +295,7 @@ def save_plan(request, plan=None):
     name, label, description = (data.get(k, "").strip() for k in ["name", "tier_label", "description"])
     features = [s.strip() for s in data.get("features", "").splitlines() if s.strip()]
     interval = data.get("billing_interval", "monthly")
-    price = currency_amount(data.get("price", "0"), allow_zero=True)
+    price = currency_amount(data.get("price") or "0", allow_zero=True)
     limit = integer(data.get("product_limit"), 1, 100000)
     if (not name or len(name) > 60 or len(label) > 80 or not description or len(description) > 500 or
             len(features) > 8 or any(len(s) > 140 for s in features) or interval not in {"monthly", "yearly"}

@@ -67,7 +67,7 @@
   const upiOptions = document.querySelector("[data-upi-options]");
   const checkoutButton = document.querySelector("[data-checkout-button]");
   const paymentNote = document.querySelector("[data-payment-note]");
-  const totalLabel = document.querySelector("[data-total-label]");
+  const totalLabels = document.querySelectorAll("[data-total-label]");
   function updateCheckoutPayment() {
     if (!paymentMethods.length) return;
     const isUpi = paymentMethods.find((method) => method.checked)?.value === "upi";
@@ -89,7 +89,9 @@
         ? "Your UPI references will be sent to the relevant sellers for payment verification."
         : "Payment is due to the seller when your order arrives.";
     }
-    if (totalLabel) totalLabel.textContent = isUpi ? "Total to pay to sellers" : "Total due on delivery";
+    totalLabels.forEach((label) => {
+      label.textContent = isUpi ? "Total to pay to sellers" : "Total due on delivery";
+    });
   }
   paymentMethods.forEach((method) => method.addEventListener("change", updateCheckoutPayment));
   updateCheckoutPayment();

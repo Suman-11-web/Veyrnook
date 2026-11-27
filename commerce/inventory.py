@@ -58,7 +58,7 @@ def refresh_stock(product):
 def product_data(data):
     name, category, description = (data.get(k, "").strip() for k in ("name", "category", "description"))
     price = currency_amount(data.get("price"))
-    stock = integer(data.get("inventory", "0"), maximum=1000000)
+    stock = integer(data.get("inventory") or "0", maximum=1000000)
     threshold = integer(data.get("low_stock_at") or "5", maximum=1000000)
     currency = data.get("currency_code", "INR").upper()
     if (not name or len(name) > 120 or not category or len(category) > 60 or not description or len(description) > 2000 or

@@ -183,8 +183,8 @@ def seller_coupons(request):
         code = data.get("code", "").strip().upper()
         kind, currency = data.get("discount_type"), data.get("currency_code", "INR").upper()
         value = integer(data.get("discount_value"), 1, 90) if kind == "percent" else currency_amount(data.get("discount_value"))
-        minimum = currency_amount(data.get("minimum", "0"), True)
-        limit = integer(data.get("max_uses", "0"))
+        minimum = currency_amount(data.get("minimum") or "0", True)
+        limit = integer(data.get("max_uses") or "0")
         try:
             starts = datetime.combine(date.fromisoformat(data.get("starts_on", "")), time.min, dt_timezone.utc)
             ends = datetime.combine(date.fromisoformat(data.get("ends_on", "")), time.max, dt_timezone.utc)

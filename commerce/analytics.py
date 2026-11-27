@@ -84,7 +84,7 @@ def expenses(request):
         currency = data.get("currency_code", "INR").upper()
         amount = currency_amount(data.get("amount"))
         try:
-            expense_date = date.fromisoformat(data.get("expense_date", timezone.localdate().isoformat()))
+            expense_date = date.fromisoformat(data.get("expense_date") or timezone.localdate().isoformat())
             if not title or len(title) > 120 or not category or len(category) > 60 or amount is None or currency not in CURRENCIES:
                 raise ValueError
         except ValueError:
