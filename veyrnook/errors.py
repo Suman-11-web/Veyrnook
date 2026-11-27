@@ -15,7 +15,30 @@ def csrf_failure(request, reason=""):
 
 
 def missing(request, exception=None):
-    return render(request, "error.html", {"code": 404, "message": "We couldn’t find that page."}, status=404)
+    requested_path = (request.path or "")[:140]
+    categories = []
+    try:
+        from commerce.models import Product
+        categories = list(
+            Product.objects.filter(
+                status="published",
+                inventory__gt=0,
+                seller__role="seller",
+                seller__status="active",
+                seller__profile__isnull=False,
+            )
+            .order_by("category")
+            .values_list("category", flat=True)
+            .distinct()[:6]
+        )
+    except Exception:
+        categories = []
+    return render(
+        request,
+        "404.html",
+        {"code": 404, "requested_path": requested_path, "categories": categories},
+        status=404,
+    )
 
 
 def server_error(request):

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% from "ui.html" import icon %}
+{% block title %}404 — Page not found · Veyrnook{% endblock %}
+{% block content %}
+<div class="vn-wrap vn-404">
+  <section class="vn-404-stage" aria-labelledby="vn-404-heading">
+    <div class="vn-404-grid">
+      <div class="vn-404-copy">
+        <p class="vn-kicker"><i></i> Error 404 · Page not found</p>
+        <h1 id="vn-404-heading">This corner is<br><em>unlisted.</em></h1>
+        <p class="vn-404-lead">The page, object, or independent shop you looked for may have moved, sold out, or the address may have a small typo.</p>
+
+        {% if requested_path %}
+        <div class="vn-404-path" aria-label="Requested path">
+          <span>Path</span>
+          <code>{{ requested_path }}</code>
+        </div>
+        {% endif %}
+
+        <form class="vn-404-search" action="{{ route('marketplace') }}" method="get" role="search">
+          <label class="sr-only" for="vn-404-q">Search marketplace objects</label>
+          {{ icon('search', 18) }}
+          <input id="vn-404-q" type="search" name="q" placeholder="Search objects, categories, or shops…" autocomplete="off">
+          <button class="vn-cta" type="submit">Search {{ icon('arrow', 16) }}</button>
+        </form>
+
+        <div class="vn-404-actions">
+          <a class="vn-cta" href="{{ route('marketplace') }}">Explore marketplace {{ icon('arrow', 18) }}</a>
+          <a class="vn-404-secondary" href="{{ route('home') }}">Back to home</a>
+          {% if current_user %}
+            <a class="vn-text-link" href="{{ route('dashboard') }}">Open workspace {{ icon('up-right', 15) }}</a>
+          {% elif current_buyer %}
+            <a class="vn-text-link" href="{{ route('buyer_profile') }}">Shopper profile {{ icon('up-right', 15) }}</a>
+          {% else %}
+            <a class="vn-text-link" href="{{ route('register') }}">Sell with us {{ icon('up-right', 15) }}</a>
+          {% endif %}
+        </div>
+      </div>
+
+      <aside class="vn-404-visual" aria-label="Helpful destinations">
+        <div class="vn-404-sculpture" aria-hidden="true">
+          <div class="vn-404-ring">
+            <span class="vn-404-code">404</span>
+            <span class="vn-404-badge">{{ icon('grid', 13) }} Not in catalog</span>
+          </div>
+        </div>
+
+        <nav class="vn-404-links" aria-label="Quick links">
+          <a class="vn-404-tile" href="{{ route('marketplace') }}">
+            <span class="vn-404-tile-icon">{{ icon('shop', 18) }}</span>
+            <span><strong>Marketplace</strong><small>Browse independent shops</small></span>
+            {{ icon('up-right', 15) }}
+          </a>
+          <a class="vn-404-tile" href="{{ route('cart') }}">
+            <span class="vn-404-tile-icon">{{ icon('bag', 18) }}</span>
+            <span><strong>Shopping bag</strong><small>{{ cart_count }} {{ 'item' if cart_count == 1 else 'items' }} saved</small></span>
+            {{ icon('up-right', 15) }}
+          </a>
+          <a class="vn-404-tile" href="{{ route('contact') }}">
+            <span class="vn-404-tile-icon">{{ icon('user', 18) }}</span>
+            <span><strong>Contact &amp; support</strong><small>Get help with an order</small></span>
+            {{ icon('up-right', 15) }}
+          </a>
+        </nav>
+
+        <button class="vn-404-report" type="button" data-bug-open>Spotted a broken link? Report it</button>
+      </aside>
+    </div>
+  </section>
+
+  {% if categories %}
+  <section class="vn-404-categories" aria-label="Browse by category">
+    <p class="vn-kicker"><i></i> Jump straight into a category</p>
+    <nav class="vn-chips" aria-label="Available categories">
+      <a href="{{ route('marketplace') }}">{{ icon('grid', 14) }} All objects</a>
+      {% for category in categories %}
+        <a href="{{ route('marketplace', category=category) }}">{{ category }}</a>
+      {% endfor %}
+    </nav>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

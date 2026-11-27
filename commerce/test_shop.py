@@ -194,6 +194,14 @@ class ShopFlowTests(TestCase):
         self.assertEqual(Client(enforce_csrf_checks=True).post(action, {"variant_id": self.option.pk}).status_code, 403)
         self.assertEqual(CartItem.objects.count(), 1)
 
+    def test_custom_404_page_renders_with_navigation_and_categories(self):
+        with self.settings(DEBUG=False):
+            response = self.client.get("/does-not-exist-anywhere")
+        self.assertEqual(response.status_code, 404)
+        self.assertContains(response, "Error 404", status_code=404)
+        self.assertContains(response, "/does-not-exist-anywhere", status_code=404)
+        self.assertContains(response, "Tableware", status_code=404)
+
 
 class ConcurrentCheckoutTests(TransactionTestCase):
     @skipUnlessDBFeature("has_select_for_update")
