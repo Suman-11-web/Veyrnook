@@ -1,0 +1,149 @@
+{% from "ui.html" import icon, wordmark %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eeedf3">
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{% block title %}Veyrnook — Independent design marketplace{% endblock %}</title>
+  <link rel="stylesheet" href="{{ asset('css/style.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/veyrnook.css') }}">
+  <link rel="icon" href="{{ asset('images/veyrnook.svg') }}" type="image/svg+xml">
+</head>
+<body class="{% if app_shell|default(false) %}app-shell-page{% else %}public-page{% endif %} {% block body_class %}{% endblock %}" data-role="{{ current_user.role if current_user else 'buyer' }}">
+  {% if app_shell|default(false) %}
+    <div class="app-shell">
+      <aside class="sidebar" id="sidebar">
+        <a class="brand sidebar-brand" href="{{ route('dashboard') }}" aria-label="Veyrnook workspace">{{ wordmark() }}</a>
+        {% if current_user and current_user.role == 'owner' %}
+          <p class="side-label">PLATFORM</p>
+          <nav class="side-nav" aria-label="Platform administration">
+            <a class="{{ 'active' if endpoint == 'owner_dashboard' else '' }}" href="{{ route('owner_dashboard') }}"><span class="nav-glyph">⌂</span>Overview</a>
+            <a class="{{ 'active' if endpoint == 'owner_sellers' else '' }}" href="{{ route('owner_sellers') }}"><span class="nav-glyph">♧</span>Sellers</a>
+            <a class="{{ 'active' if endpoint in ['owner_plans','update_plan','toggle_plan'] else '' }}" href="{{ route('owner_plans') }}"><span class="nav-glyph">◇</span>Plans</a>
+            <a href="{{ route('marketplace') }}"><span class="nav-glyph">⌁</span>Marketplace</a>
+          </nav>
+          <div class="sidebar-upgrade"><span>●</span><strong>Platform owner</strong><small>Seller approvals and plan control</small></div>
+        {% else %}
+          <p class="side-label">MY BUSINESS</p>
+          <nav class="side-nav" aria-label="Seller workspace">
+            <a class="{{ 'active' if endpoint == 'seller_dashboard' else '' }}" href="{{ route('seller_dashboard') }}"><span class="nav-glyph">⌂</span>Overview</a>
+            <a class="{{ 'active' if endpoint in ['seller_products','new_product','edit_product','import_products'] else '' }}" href="{{ route('seller_products') }}"><span class="nav-glyph">▧</span>Products</a>
+            <a class="{{ 'active' if endpoint in ['seller_orders','update_order','shipping_label'] else '' }}" href="{{ route('seller_orders') }}"><span class="nav-glyph">▢</span>Orders</a>
+            <a class="{{ 'active' if endpoint in ['seller_returns','update_return'] else '' }}" href="{{ route('seller_returns') }}"><span class="nav-glyph">↩</span>Returns</a>
+            <a class="{{ 'active' if endpoint in ['seller_coupons','toggle_coupon'] else '' }}" href="{{ route('seller_coupons') }}"><span class="nav-glyph">％</span>Coupons</a>
+            <a class="{{ 'active' if endpoint == 'seller_delivery_settings' else '' }}" href="{{ route('seller_delivery_settings') }}"><span class="nav-glyph">⌖</span>Delivery settings</a>
+            <a class="{{ 'active' if endpoint == 'seller_payment_settings' else '' }}" href="{{ route('seller_payment_settings') }}"><span class="nav-glyph">₹</span>Payment settings</a>
+            <a class="{{ 'active' if endpoint in ['expenses','delete_expense'] else '' }}" href="{{ route('expenses') }}"><span class="nav-glyph">◫</span>Expenses</a>
+            <a class="{{ 'active' if endpoint == 'customers' else '' }}" href="{{ route('customers') }}"><span class="nav-glyph">♧</span>Customers</a>
+            <a class="{{ 'active' if endpoint == 'reports' else '' }}" href="{{ route('reports') }}"><span class="nav-glyph">▥</span>Reports</a>
+            <a class="{{ 'active' if endpoint in ['assistant_page','assistant_reply'] else '' }}" href="{{ route('assistant_page') }}"><span class="nav-glyph">✦</span>Business insights</a>
+          </nav>
+          <div class="sidebar-upgrade"><span>↗</span><strong>{{ seller_business }}</strong><small>Seller workspace</small></div>
+        {% endif %}
+      </aside>
+      <main class="app-main">
+        <header class="app-topbar">
+          <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" data-menu-toggle>☰</button>
+          <label class="global-search"><span>⌕</span><input type="search" value="{{ request.GET.get('q', '') }}" placeholder="Search products, sellers, or pages" data-global-search></label>
+          <div class="top-actions">
+            <a class="icon-button" href="{{ route('marketplace') }}" aria-label="Open marketplace">⌁</a>
+            <span class="profile-name">{{ current_user.name if current_user else '' }}</span>
+            <form method="post" action="{{ route('logout') }}"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><button class="logout-button" type="submit">Sign out</button></form>
+          </div>
+        </header>
+        <div class="app-content">
+  {% else %}
+    <header class="vn-header">
+      <div class="vn-nav vn-wrap">
+        <a class="vn-brand" href="{{ route('home') }}" aria-label="Veyrnook home">{{ wordmark() }}</a>
+        <nav class="vn-nav-links" data-site-nav aria-label="Main navigation" id="store-nav">
+          <a class="{{ 'is-current' if endpoint == 'home' else '' }}" href="{{ route('home') }}">Discover</a>
+          <a class="{{ 'is-current' if endpoint in ['marketplace','product_detail','seller_storefront'] else '' }}" href="{{ route('marketplace') }}">Marketplace</a>
+          <a href="{{ route('dashboard') if current_user else route('register') }}">{{ 'Workspace' if current_user else 'Sell with us' }}</a>
+        </nav>
+        <div class="vn-nav-actions">
+          <form class="vn-search" action="{{ route('marketplace') }}" method="get" role="search">
+            <button aria-label="Search marketplace">{{ icon('search',17) }}</button><input type="search" name="q" value="{{ request.GET.get('q','') }}" placeholder="Search objects…" aria-label="Search objects" data-shop-search><kbd>/</kbd>
+          </form>
+          <details class="vn-account"><summary class="vn-round" aria-label="Account menu">{{ icon('user',19) }}</summary>
+            <div class="vn-popover">{% if current_buyer %}<strong>{{ current_buyer.name }}</strong><a href="{{ route('buyer_profile') }}">Shopper profile</a><form method="post" action="{{ route('buyer_logout') }}"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><button>Sign out</button></form>
+            {% elif current_user %}<strong>{{ current_user.name }}</strong><a href="{{ route('dashboard') }}">My workspace</a><form method="post" action="{{ route('logout') }}"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><button>Sign out</button></form>
+            {% else %}<a href="{{ route('buyer_login') }}">Shopper sign in</a><a href="{{ route('buyer_register') }}">Create an account</a><a href="{{ route('login') }}">Seller or owner sign in</a>{% endif %}</div>
+          </details>
+          <a class="vn-round vn-bag" href="{{ route('cart') }}" aria-label="Shopping bag">{{ icon('bag',19) }}<b data-cart-count>{{ cart_count }}</b></a>
+          <button class="vn-round vn-mobile-toggle" type="button" aria-label="Open navigation" aria-controls="store-nav" aria-expanded="false" data-nav-toggle>{{ icon('menu',18) }}</button>
+        </div>
+      </div>
+    </header>
+    <main>
+  {% endif %}
+
+  {% if messages %}<div class="flash-stack" role="status">{% for message in messages %}<div class="flash-message {{ message.tags }}">{{ message }}</div>{% endfor %}</div>{% endif %}
+  {% block content %}{% endblock %}
+
+  {% if app_shell|default(false) %}
+        </div>
+      </main>
+    </div>
+  {% else %}
+    </main>
+    <footer class="site-footer">
+      <div class="container footer-grid">
+        <div>
+          <a class="brand footer-brand" href="{{ route('home') }}" aria-label="Veyrnook home">{{ wordmark() }}</a>
+          <p>An independent design marketplace.</p>
+        </div>
+        <div>
+          <b>Explore</b>
+          <a href="{{ route('marketplace') }}">Marketplace</a>
+          <a href="{{ route('register') }}">Sell with Veyrnook</a>
+          <a href="{{ route('login') }}">Seller sign in</a>
+        </div>
+        <div>
+          <b>Platform</b>
+          <a href="{{ route('buyer_profile') }}">Shopper profile</a>
+          <a href="{{ route('dashboard') }}">Seller workspace</a>
+          <a href="{{ route('contact') }}">Contact &amp; support</a>
+        </div>
+        <div>
+          <b>Support</b>
+          <p>Need help or spotted something broken?</p>
+          <a href="{{ route('contact') }}">Visit contact centre</a>
+          <button class="footer-report-button" type="button" data-bug-open>Report a bug</button>
+        </div>
+      </div>
+      <div class="container footer-bottom">
+        <span>© {{ year }} Veyrnook</span>
+        <span>Independent sellers · Direct checkout</span>
+      </div>
+    </footer>
+    <div class="bug-modal-backdrop" data-bug-modal hidden>
+      <section class="bug-modal" role="dialog" aria-modal="true" aria-labelledby="bug-modal-title">
+        <button class="bug-modal-close" type="button" aria-label="Close bug report" data-bug-close>×</button>
+        <p class="eyebrow"><span></span> VEYRNOOK SUPPORT</p>
+        <h2 id="bug-modal-title">Report a bug</h2>
+        <p class="bug-modal-intro">Describe what went wrong. Your email app will open with the report ready to send.</p>
+        <form data-bug-form>
+          <label for="bug-category">Where did it happen?</label>
+          <select id="bug-category" name="category" required>
+            <option value="Marketplace or cart">Marketplace or cart</option>
+            <option value="Seller workspace">Seller workspace</option>
+            <option value="Login or registration">Login or registration</option>
+            <option value="Mobile or desktop layout">Mobile or desktop layout</option>
+            <option value="Other">Other</option>
+          </select>
+          <label for="bug-summary">Short summary</label>
+          <input id="bug-summary" name="summary" maxlength="120" required placeholder="What happened?">
+          <label for="bug-details">Steps or details</label>
+          <textarea id="bug-details" name="details" rows="4" maxlength="1500" required placeholder="What did you expect, and what happened instead?"></textarea>
+          <button class="button" type="submit">Prepare bug report <span>→</span></button>
+        </form>
+      </section>
+    </div>
+  {% endif %}
+  <div class="toast" role="status" aria-live="polite" data-toast><span class="toast-icon">✓</span><span data-toast-message>Saved</span></div>
+  <script src="{{ asset('js/app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{% set app_shell = true %}{% extends "base.html" %}
+{% block title %}Edit {{ product.name }} — Veyrnook{% endblock %}
+{% block content %}
+<section class="new-product-page"><a class="back-link" href="{{ route('seller_products') }}">← Back to products</a><div class="new-product-heading"><p class="eyebrow"><span></span> CATALOGUE MANAGEMENT</p><h1>Edit product</h1><p>Changes are scoped to your seller account.</p></div>
+  <form class="new-product-form panel" method="post" action="{{ route('edit_product', product_id=product.id) }}" enctype="multipart/form-data"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+    <div class="form-section-title"><span>01</span><div><b>Product details</b><small>Update the information shoppers see.</small></div></div>
+    <label>Product name<input name="name" maxlength="120" required value="{{ request.POST.get('name', product.name) }}"></label>
+    <div class="form-two-col"><label>Category<input name="category" maxlength="60" required value="{{ request.POST.get('category', product.category) }}"></label><div class="price-currency-row"><label>Currency<select name="currency_code" required>{% for code, option in currencies.items() %}<option value="{{ code }}" {{ 'selected' if request.POST.get('currency_code', product.currency_code) == code else '' }}>{{ code }} · {{ option[1] }}</option>{% endfor %}</select></label><label>Starting price<input name="price" type="number" min="0.01" max="999999999" step="0.01" required value="{{ request.POST.get('price', '%.2f'|format(product.price_paise / 100)) }}"></label></div></div>
+    <p class="form-hint">UPI checkout is available only for INR listings. Other currencies use cash on delivery.</p>
+    <label>Description<textarea name="description" rows="5" maxlength="2000" required>{{ request.POST.get('description', product.description) }}</textarea></label>
+    <div class="form-section-title stock-section-title"><span>02</span><div><b>Stock & photo</b><small>Current image shown below; upload a replacement if needed.</small></div></div>
+    <div class="form-two-col"><label>Units in stock<input name="inventory" type="number" min="0" max="1000000" step="1" required value="{{ request.POST.get('inventory', product.inventory) }}"><small>Used only when the variants box below is blank.</small></label><label>Low-stock alert threshold<input name="low_stock_at" type="number" min="0" max="1000000" required value="{{ request.POST.get('low_stock_at', product.low_stock_at) }}"></label></div>
+    <label>Variants <span class="optional-label">one per line</span><textarea name="variants" rows="5" placeholder="Option name | SKU | price | stock">{{ request.POST.get('variants', variant_text) }}</textarea><small class="form-hint">Example: <code>Medium / Blue | TEE-M-BL | 499.00 | 8</code>. Up to 20 options. Keep existing SKUs to preserve order references.</small></label>
+    <label class="upload-field">Replace product photo<input name="image" type="file" accept="image/jpeg,image/png,image/webp" data-image-input><small>JPEG, PNG, or WebP up to 5 MB. Leave blank to keep the current image.</small></label>
+    <div class="image-preview"><img src="{{ asset(product.image_path) }}" alt="{{ product.name }}" data-current-image><span data-image-name>Current product image</span></div>
+    <div class="new-product-actions"><a class="button button-quiet" href="{{ route('seller_products') }}">Cancel</a><button class="button" type="submit">Save changes <span>→</span></button></div>
+  </form>
+</section>
+{% endblock %}

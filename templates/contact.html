@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Contact &amp; Support — Veyrnook{% endblock %}
+{% block body_class %}contact-page-body{% endblock %}
+{% block content %}
+<div class="contact-page">
+  <section class="contact-hero">
+    <div class="container">
+      <p class="eyebrow"><span></span> VEYRNOOK SUPPORT</p>
+      <h1>How can we <em>help?</em></h1>
+      <p>Reach the Veyrnook team for account, seller onboarding, order, or platform support. If something is broken, send a bug report with the details so it can be investigated.</p>
+    </div>
+  </section>
+
+  <section class="container contact-options" aria-label="Contact options">
+    <article class="contact-card contact-card-primary">
+      <span class="contact-card-icon" aria-hidden="true">✉</span>
+      <p class="contact-card-kicker">GENERAL SUPPORT</p>
+      <h2>Talk to our team</h2>
+      <p>For account access, seller applications, payment references, or questions about an order, email the support team.</p>
+      <a class="contact-email-link" href="mailto:sumanofficial.dev@gmail.com?subject=Veyrnook%20Support%20Request">sumanofficial.dev@gmail.com <span aria-hidden="true">↗</span></a>
+      <small>Your email app will open with a new support message.</small>
+    </article>
+
+    <article class="contact-card contact-card-bug">
+      <span class="contact-card-icon" aria-hidden="true">⚑</span>
+      <p class="contact-card-kicker">BUG REPORTS</p>
+      <h2>Found something broken?</h2>
+      <p>Tell us which area has an issue, what you expected, and what happened. The report includes the page address and screen size.</p>
+      <button class="button contact-report-button" type="button" data-bug-open>Report a bug <span>→</span></button>
+      <small>The report opens as a prefilled email for you to review and send.</small>
+    </article>
+  </section>
+
+  <section class="container contact-next-step">
+    <div>
+      <p class="eyebrow"><span></span> SELLER ONBOARDING</p>
+      <h2>Looking to sell on Veyrnook?</h2>
+      <p>Submit a seller application and the platform owner will review your account and selected plan.</p>
+    </div>
+    <a class="button button-small" href="{{ route('register') }}">View seller plans <span>→</span></a>
+  </section>
+</div>
+{% endblock %}

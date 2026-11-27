@@ -1,0 +1,28 @@
+{% macro icon(name, size=20) -%}
+<svg class="vn-icon" width="{{ size }}" height="{{ size }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="{{ asset('images/interface.svg') }}#{{ name }}"></use></svg>
+{%- endmacro %}
+{% macro wordmark() -%}
+<span class="vn-mark" aria-hidden="true"><i></i><i></i><i></i></span><span class="vn-word">Veyrnook</span>
+{%- endmacro %}
+{% macro product_card(product, request) %}
+<article class="vn-product">
+  <div class="vn-product-picture">
+    <a href="{{ route('product_detail', product_id=product.id) }}"><img src="{{ asset(product.image_path) }}" alt="{{ product.name }}" loading="lazy" width="500" height="500"></a>
+    <form method="post" action="{{ route('toggle_wishlist', product_id=product.id) }}">
+      <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+      <input type="hidden" name="next" value="{{ request.get_full_path() }}">
+      <button class="vn-save {{ 'saved' if product.is_saved else '' }}" type="submit" aria-label="{{ 'Remove' if product.is_saved else 'Save' }} {{ product.name }} {{ 'from' if product.is_saved else 'to' }} wishlist" aria-pressed="{{ 'true' if product.is_saved else 'false' }}">{{ icon('heart',17) }}</button>
+    </form>
+  </div>
+  <div class="vn-product-detail">
+    <div class="vn-product-type">{{ product.category }}{% if product.review_count %}<span>{{ icon('star',12) }} {{ '%.1f'|format(product.average_rating) }}</span>{% endif %}</div>
+    <h3><a href="{{ route('product_detail', product_id=product.id) }}">{{ product.name }}</a></h3>
+    <div class="vn-product-bottom"><b>{{ money(product.display_price or product.price_paise, product.currency_code) }}</b>
+    <form method="post" data-add-to-cart action="{{ route('add_to_cart', product_id=product.id) }}">
+      <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+      <input type="hidden" name="variant_id" value="{{ product.default_variant_id }}">
+      <button type="submit" aria-label="Add {{ product.name }} to bag">{{ icon('plus',17) }}</button>
+    </form></div>
+  </div>
+</article>
+{% endmacro %}

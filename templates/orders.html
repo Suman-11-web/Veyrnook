@@ -1,0 +1,35 @@
+{% set app_shell = true %}{% extends "base.html" %}
+{% block title %}Orders — Veyrnook{% endblock %}
+{% block content %}
+<section class="orders-page">
+  <div class="dashboard-intro"><div><p class="eyebrow"><span></span> SELLER ORDER MANAGEMENT</p><h1>Orders</h1><p>Accept orders, update delivery progress, and leave a clear buyer-facing note when anything changes.</p></div></div>
+  <nav class="orders-tabs" aria-label="Filter orders">{% for item in ['all','pending','accepted','shipping','delivered','cancelled'] %}<a class="{{ 'active' if active_status == item else '' }}" href="{{ route('seller_orders', status=item) }}">{{ item|title }}</a>{% endfor %}</nav>
+  <article class="panel orders-list-panel">
+    {% if orders %}
+      {% for order in orders %}
+      <section class="seller-order-card">
+        <div class="seller-order-card-heading"><div><p class="eyebrow"><span></span> ORDER {{ loop.index|string }}</p><h2>{{ order.order_number }}</h2><small>{{ order.created_at.strftime('%Y-%m-%d %H:%M') }} UTC</small></div><span class="status-badge" data-status="{{ order.status }}">{{ order_status_label(order.status) }}</span></div>
+        <div class="seller-order-card-details">
+          <div><span>Customer & delivery</span><b>{{ order.customer_name }}</b><a href="mailto:{{ order.customer_email }}">{{ order.customer_email }}</a>{% if order.customer_phone %}<a href="tel:{{ order.customer_phone }}">{{ order.customer_phone }}</a>{% endif %}<small class="seller-shipping-address">{{ order.shipping_address }}<br>PIN {{ order.delivery_pincode }}</small><a href="{{ route('shipping_label', order_id=order.id) }}" target="_blank" rel="noopener">Print packing label ↗</a></div>
+          <div><span>Payment</span><b>{{ 'UPI transfer' if order.payment_method == 'upi' else 'Cash on delivery' }}</b><small>{{ 'Paid · verified' if order.payment_status == 'paid' else 'Awaiting seller verification' if order.payment_method == 'upi' else 'Due on delivery' }}</small>{% if order.payment_method == 'upi' and order.payment_reference %}<small class="order-utr">UTR: <b>{{ order.payment_reference }}</b></small>{% endif %}</div>
+          <div><span>Order total</span><b class="seller-order-total">{{ money(order.total_paise, order.currency_code) }}</b><a class="table-text-button" href="{{ route('track_order', order_number=order.order_number) }}">Buyer tracking →</a></div>
+        </div>
+        {% if order.customer_message %}<div class="current-customer-message"><b>Latest buyer update</b><p>{{ order.customer_message }}</p></div>{% endif %}
+        <form class="order-status-form seller-order-update" method="post" action="{{ route('update_order', order_id=order.id) }}">
+          <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+          <div class="order-update-fields">
+            <label>Delivery status<select name="status">{% if order.status == 'pending' %}{% set choices = ['pending','accepted','cancelled'] %}{% elif order.status == 'processing' %}{% set choices = ['accepted','shipping','cancelled'] %}{% elif order.status == 'shipped' %}{% set choices = ['shipping','delivered'] %}{% elif order.status == 'cancelled' %}{% set choices = ['cancelled','accepted'] %}{% else %}{% set choices = ['delivered'] %}{% endif %}{% for status in choices %}<option value="{{ status }}" {{ 'selected' if order_status_label(order.status)|lower == status else '' }}>{{ status|title }}</option>{% endfor %}</select></label>
+            <label>Payment<select name="payment_status">{% if order.payment_status == 'paid' %}<option value="paid" selected>Paid</option>{% else %}<option value="due" selected>{{ 'Awaiting verification' if order.payment_method == 'upi' else 'Due' }}</option>{% if order.payment_method == 'upi' or order.status == 'delivered' %}<option value="paid">{{ 'Confirm UPI paid' if order.payment_method == 'upi' else 'Mark paid' }}</option>{% endif %}{% endif %}</select></label>
+          </div>
+          <details class="order-message-editor tracking-editor"><summary>Courier tracking details</summary><div class="order-update-fields"><label>Courier name<input name="carrier_name" maxlength="80" value="{{ order.carrier_name }}" placeholder="e.g. India Post"></label><label>Tracking number<input name="tracking_number" maxlength="120" value="{{ order.tracking_number }}" placeholder="Courier tracking ID"></label></div><label>Carrier tracking URL <span class="optional-label">optional · HTTPS only</span><input type="url" name="tracking_url" maxlength="500" value="{{ order.tracking_url }}" placeholder="https://carrier.example/track"></label><small>Tracking updates are seller-entered; live courier syncing is not connected yet.</small></details>
+          <details class="order-message-editor"><summary>Send an update to the buyer</summary><label>Reason<select name="message_reason"><option value="">Choose a reason (optional)</option><option value="payment_not_received">Payment not received</option><option value="delivery_issue">Delivery delay / courier issue</option><option value="address_issue">Address clarification needed</option><option value="stock_issue">Item temporarily unavailable</option><option value="other">Other / custom note</option></select></label><label>Message shown in the buyer’s account and order page<textarea name="customer_message" maxlength="500" rows="2" placeholder="Add a personal note, or leave blank to use the selected reason."></textarea></label><small>No email is sent by this app; the note appears when a buyer signs in or checks the order.</small></details>
+          <button class="button button-small" type="submit">Save order update <span>→</span></button>
+        </form>
+      </section>
+      {% endfor %}
+    {% else %}
+      <div class="empty-panel"><span>▢</span><h3>No {{ active_status if active_status != 'all' else '' }} orders</h3><p>Orders for your published products will appear here. Buyer-facing delivery updates can be added to each order.</p><a class="button button-small" href="{{ route('seller_products') }}">Review your products <span>→</span></a></div>
+    {% endif %}
+  </article>
+</section>
+{% endblock %}

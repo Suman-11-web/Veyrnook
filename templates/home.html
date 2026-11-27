@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "ui.html" import icon, product_card with context %}
+{% block title %}Veyrnook — Independent design marketplace{% endblock %}
+{% block content %}
+<div class="vn-wrap vn-front">
+  <section class="vn-hero" aria-roledescription="carousel" aria-label="Design collections" data-editorial>
+    {% set stories = [
+      ('Studio selection', 'Everyday,', 'elevated.', 'Discover design-led objects from independent shops. Thoughtfully chosen for the way you live.', 'studio-sound', 'Studio sound', 'Over-ear headphones in graphite on a lilac plinth', 'audio'),
+      ('Light studies', 'Light for', 'slow living.', 'Explore lighting and objects that bring warmth to the corners you call home.', 'dome-lamp', 'Form & light', 'Cream mushroom lamp in a sunlit studio', 'living'),
+      ('Carry collection', 'Ready for', 'the everyday.', 'Find considered essentials that move with you, from your first commute to your last errand.', 'field-tote', 'Everyday carry', 'Olive canvas tote bag with loop handles', 'carry')
+    ] %}
+    {% for label, lead, accent, description, photo, caption, alt, theme in stories %}
+    <article class="vn-story vn-story-{{ theme }}" data-story {% if not loop.first %}hidden{% endif %}>
+      <div class="vn-story-copy"><div class="vn-kicker"><i></i> {{ label }}</div>
+        <{{ 'h1' if loop.first else 'h2' }}>{{ lead }}<br><em>{{ accent }}</em></{{ 'h1' if loop.first else 'h2' }}>
+        <p>{{ description }}</p>
+        <a class="vn-cta" href="{{ route('marketplace') }}">Explore marketplace {{ icon('arrow',18) }}</a>
+      </div>
+      <div class="vn-story-visual"><img src="{{ asset('images/edit/' ~ photo ~ '.webp') }}" alt="{{ alt }}" width="750" height="520" {% if loop.first %}fetchpriority="high"{% else %}loading="lazy"{% endif %}>
+        <span class="vn-photo-label">{{ icon('grid',14) }} {{ caption }}</span>
+      </div>
+    </article>
+    {% endfor %}
+    <div class="vn-hero-controls" hidden data-story-controls>
+      <button type="button" data-step="-1" aria-label="Previous collection">{{ icon('left',14) }}</button>
+      <span aria-live="polite"><b data-story-number>01</b> / 03</span>
+      <button type="button" data-step="1" aria-label="Next collection">{{ icon('right',14) }}</button>
+    </div>
+  </section>
+  <section class="vn-shelf" id="collection">
+    <div class="vn-section-head"><div><p class="vn-kicker"><i></i> The marketplace</p><h2>The discovery shelf<span>.</span></h2></div><a class="vn-text-link" href="{{ route('marketplace') }}">View all products {{ icon('up-right',16) }}</a></div>
+    <div class="vn-shelf-tools">
+      <nav class="vn-chips" aria-label="Product categories">
+        <a href="{{ route('home',sort=sort) }}#collection" class="{{ 'on' if not active_category or active_category == 'All' else '' }}">{{ icon('grid',14) }} All objects</a>
+        {% for item in categories %}<a href="{{ route('home',category=item.category,sort=sort) }}#collection" class="{{ 'on' if active_category == item.category else '' }}">{{ item.category }}</a>{% endfor %}
+      </nav>
+      <form method="get" class="vn-sort" action="{{ route('home') }}#collection">{{ icon('sliders',16) }}<input type="hidden" name="category" value="{{ active_category or 'All' }}"><select name="sort" aria-label="Sort products" data-auto-submit>{% for value, label in [('newest','Newest first'),('price_low','Price: low to high'),('price_high','Price: high to low'),('rating','Top rated')] %}<option value="{{ value }}" {{ 'selected' if sort == value else '' }}>{{ label }}</option>{% endfor %}</select><noscript><button>Apply</button></noscript></form>
+    </div>
+    {% if products %}<div class="vn-cards">{% for product in products %}{{ product_card(product, request) }}{% endfor %}</div>
+    {% else %}<div class="vn-empty"><h3>New objects are on their way.</h3><p>Explore the marketplace or apply to open an independent shop.</p><a class="vn-text-link" href="{{ route('register') }}">Open a shop {{ icon('arrow',15) }}</a></div>{% endif %}
+  </section>
+</div>
+{% endblock %}

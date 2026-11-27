@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "ui.html" import icon, product_card with context %}
+{% block title %}Marketplace — Veyrnook{% endblock %}
+{% block content %}
+<div class="vn-wrap vn-catalog" id="browse">
+  <div class="vn-section-head"><div><p class="vn-kicker"><i></i> Shop independent</p><h1>{{ 'Search results' if query else 'The marketplace' }}<span>.</span></h1>{% if query %}<p>Results for “{{ query }}”</p>{% endif %}</div><span class="vn-result-count">{{ result_count }} {{ 'object' if result_count == 1 else 'objects' }}</span></div>
+  <form class="vn-filters" action="{{ route('marketplace') }}" method="get">
+    <label>Search<input type="search" name="q" value="{{ query }}" placeholder="Product or shop"></label>
+    <label>Category<select name="category">{% for name in categories %}<option value="{{ name }}" {{ 'selected' if active_category == name else '' }}>{{ 'All categories' if name == 'All' else name }}</option>{% endfor %}</select></label>
+    <label>Currency<select name="currency"><option value="">All currencies</option>{% for code in currencies %}<option {{ 'selected' if currency == code else '' }}>{{ code }}</option>{% endfor %}</select></label>
+    <label>Min price<input type="number" step="0.01" min="0" name="min_price" value="{{ min_price }}" placeholder="0"></label>
+    <label>Max price<input type="number" step="0.01" min="0" name="max_price" value="{{ max_price }}" placeholder="Any"></label>
+    <label>Sort by<select name="sort">{% for value,label in [('relevance','Best match'),('newest','Newest first'),('price_low','Price: low to high'),('price_high','Price: high to low'),('rating','Top rated')] %}<option value="{{ value }}" {{ 'selected' if sort == value else '' }}>{{ label }}</option>{% endfor %}</select></label>
+    <button class="vn-cta" type="submit">Apply filters {{ icon('sliders',15) }}</button>
+  </form>
+  {% if products %}<div class="vn-cards">{% for product in products %}{{ product_card(product, request) }}{% endfor %}</div>
+  {% else %}<div class="vn-empty">{{ icon('search',28) }}<h2>No matching objects</h2><p>Try another search or broaden your filters.</p><a class="vn-text-link" href="{{ route('marketplace') }}">Clear filters {{ icon('arrow',15) }}</a></div>{% endif %}
+  {% if page.paginator.num_pages > 1 %}
+  <nav class="vn-catalog-pages" aria-label="Marketplace pages">
+    {% if previous_url %}<a class="vn-text-link" href="{{ previous_url }}" rel="prev">{{ icon('left',15) }} Previous</a>{% endif %}
+    <span aria-current="page">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+    {% if next_url %}<a class="vn-text-link" href="{{ next_url }}" rel="next">Next {{ icon('arrow',15) }}</a>{% endif %}
+  </nav>
+  {% endif %}
+</div>
+{% endblock %}

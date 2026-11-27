@@ -1,0 +1,6 @@
+Django>=5.2.8,<5.3
+Jinja2>=3.1.6,<4
+psycopg[binary]>=3.2.3,<4
+Pillow>=11,<14
+gunicorn>=23,<28
+whitenoise>=6.8,<7

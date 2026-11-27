@@ -1,0 +1,5 @@
+{% extends "base.html" %}
+{% block title %}Return request sent — Veyrnook{% endblock %}
+{% block content %}
+<section class="success-page container"><article class="success-card panel"><span class="success-mark">✓</span><p class="eyebrow"><span></span> REQUEST RECEIVED</p><h1>Your return request is with the seller.</h1><p>Order <b>{{ order.order_number }}</b>. The seller will review the details and post the decision and any refund reference on your private order tracking page.</p><a class="button button-large" href="{{ route('track_order', order_number=order.order_number) }}">Return to order tracking <span>→</span></a></article></section>
+{% endblock %}

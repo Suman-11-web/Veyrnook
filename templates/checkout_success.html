@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Order placed — Veyrnook{% endblock %}
+{% block content %}
+<section class="success-page container">
+  <div class="market-toolbar simple-toolbar">
+    <a class="market-mini-brand" href="{{ route('marketplace') }}"><span class="brand-mark"><i></i><i></i><i></i></span>Veyrnook <small>marketplace</small></a>
+    <a class="cart-link" href="{{ route('marketplace') }}">Continue shopping →</a>
+  </div>
+  <div class="success-card checkout-success-card">
+    <div class="success-orbit"><span>✓</span></div>
+    <p class="eyebrow"><span></span> ORDER PLACED</p>
+    <h1>Thank you, {{ customer }}.</h1>
+    {% if payment_method == 'upi' %}
+      <p>Your orders are with the sellers. Each seller will check the UPI reference you submitted against their own payment account before marking payment received.</p>
+    {% else %}
+      <p>Your cash-on-delivery order has been recorded. We created a separate order reference for each seller in your cart.</p>
+    {% endif %}
+    <p>Use <b>{{ customer_email }}</b> with an order reference to check its latest status.</p>
+    <div class="confirmed-order-list">
+      {% for order in orders %}
+        <div class="confirmed-order-card">
+          <p><b>{{ order.business_name }}</b><small>{{ order.order_number }}</small></p>
+          <strong>{{ money(order.total, order.currency_code) }}</strong>
+          <a class="table-text-button" href="{{ route('track_order', order_number=order.order_number) }}">Track order →</a>
+          {% if payment_method == 'upi' %}<small class="order-payment-reference">UPI reference submitted: <b>{{ order.payment_reference }}</b> · awaiting seller verification</small>
+          {% else %}<small class="order-payment-reference">Cash due on delivery</small>{% endif %}
+        </div>
+      {% endfor %}
+    </div>
+    <div class="secure-note">{% if payment_method == 'upi' %}UPI payments go directly to the seller. Veyrnook does not collect or hold payment.{% else %}Payment is due to each seller on delivery.{% endif %}</div>
+    <div class="success-actions">{% if current_buyer %}<a class="button button-large" href="{{ route('buyer_profile') }}">View your orders <span>→</span></a>{% else %}<a class="button button-large" href="{{ route('buyer_register') }}">Create a shopper account <span>→</span></a>{% endif %}<a class="button button-quiet button-large" href="{{ route('marketplace') }}">Continue shopping</a></div>
+  </div>
+</section>
+{% endblock %}

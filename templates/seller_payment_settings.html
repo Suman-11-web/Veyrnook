@@ -1,0 +1,49 @@
+{% set app_shell = true %}{% extends "base.html" %}
+{% block title %}Payment settings — Veyrnook{% endblock %}
+{% block content %}
+<section class="seller-payment-page">
+  <div class="dashboard-intro">
+    <div><p class="eyebrow"><span></span> BUYER PAYMENTS</p><h1>Payment settings</h1><p>Set the UPI details buyers can use for every product sold by {{ profile.business_name }}.</p></div>
+    <a class="button button-small button-quiet" href="{{ route('seller_orders') }}">View orders <span>→</span></a>
+  </div>
+
+  <div class="seller-payment-layout">
+    <article class="panel seller-payment-form-panel">
+      <div class="panel-heading"><div><h2>Your shop’s UPI details</h2><p>These details belong to your seller account and appear in buyer checkout for your products.</p></div><span class="payment-settings-mark">₹</span></div>
+      <form method="post" enctype="multipart/form-data" class="seller-payment-form">
+        <input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}">
+        <label>UPI ID
+          <input name="upi_id" value="{{ profile.upi_id }}" maxlength="120" autocomplete="off" placeholder="yourname@bankname">
+          <small>Enter the UPI ID that receives payments for this shop.</small>
+        </label>
+        <label>UPI QR code image
+          <span class="qr-upload-help">Upload a clear QR image in JPEG, PNG, or WebP format (maximum 5 MB).</span>
+          <input class="qr-file-input" type="file" name="upi_qr" accept="image/jpeg,image/png,image/webp" data-image-input>
+        </label>
+        <div class="seller-qr-preview" data-image-preview {% if not profile.upi_qr_path %}hidden{% endif %}>
+          {% if profile.upi_qr_path %}<img src="{{ asset(profile.upi_qr_path) }}" alt="Your current UPI payment QR" data-current-image>{% else %}<img src="" alt="Selected UPI QR preview">{% endif %}
+          <span data-image-name>{{ 'Current shop QR code' if profile.upi_qr_path else 'Selected QR preview' }}</span>
+        </div>
+        <div class="seller-payment-form-actions">
+          <button class="button button-large" type="submit">Save payment settings <span>→</span></button>
+        </div>
+      </form>
+      {% if profile.upi_id or profile.upi_qr_path %}
+        <form method="post" class="clear-payment-form" data-confirm="Remove the UPI ID and QR from buyer checkout?"><input type="hidden" name="csrfmiddlewaretoken" value="{{ csrf_token }}"><input type="hidden" name="clear_payment" value="1"><button class="table-danger-button" type="submit">Remove UPI from my shop</button></form>
+      {% endif %}
+    </article>
+
+    <aside class="seller-payment-guide">
+      <p class="eyebrow"><span></span> HOW IT WORKS</p>
+      <h2>Buyers pay your shop directly.</h2>
+      <ol>
+        <li><span>1</span><div><b>Add both details</b><small>UPI checkout appears only when your UPI ID and QR image are saved.</small></div></li>
+        <li><span>2</span><div><b>Buyer scans your QR</b><small>When your product is in the cart, checkout shows your shop’s QR and the amount for your seller order.</small></div></li>
+        <li><span>3</span><div><b>Verify the UTR in Orders</b><small>Check your UPI account, then mark the order paid. A buyer’s UTR entry alone does not confirm payment.</small></div></li>
+      </ol>
+      <div class="seller-payment-scope"><span>✓</span><p><b>One setting for your whole shop</b><small>Your UPI details apply to all products on your seller account. Other sellers’ QR codes stay separate.</small></p></div>
+      <a class="text-link" href="{{ route('seller_orders') }}">Open seller orders <span>→</span></a>
+    </aside>
+  </div>
+</section>
+{% endblock %}
