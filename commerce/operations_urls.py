@@ -6,6 +6,7 @@ urlpatterns = [
     path("login", operations.login, name="login"),
     path("logout", operations.logout, name="logout"),
     path("register", operations.register, name="register"),
+    path("register/plan-qr/<int:plan_id>.svg", operations.plan_qr, name="plan_qr"),
     path("dashboard", operations.dashboard, name="dashboard"),
     path("seller/application", operations.seller_application, name="seller_application"),
     path("seller/dashboard", analytics.seller_dashboard, name="seller_dashboard"),

@@ -13,7 +13,7 @@
         <td><b>{{ seller.business_name }}</b><small>{{ seller.name }} · {{ seller.email }}</small><small>{{ seller.registration_number or 'No business registration supplied' }}</small></td>
         <td>#{{ seller.id }}<small>Applied {{ seller.created_at.strftime('%Y-%m-%d') }}</small></td>
         <td><span class="status-badge" data-status="{{ seller.status }}">{{ seller.status|title }}</span></td>
-        <td><b>{{ seller.plan_name or seller.requested_plan or 'Unassigned' }}</b>{% if seller.status == 'pending' and seller.requested_plan_price is not none %}<small>{{ money(seller.requested_plan_price) }}/month requested</small>{% endif %}</td>
+        <td><b>{{ seller.plan_name or seller.requested_plan or 'Unassigned' }}</b>{% if seller.status == 'pending' and seller.requested_plan_price is not none %}<small>{{ money(seller.requested_plan_price) }}/{{ seller.requested_plan_interval|replace('ly', '') }} requested</small>{% endif %}</td>
         <td class="payment-reference-cell">
           {% if seller.requested_plan_price %}
             <span class="status-badge" data-status="{{ seller.payment_status }}">{{ seller.payment_status|replace('_',' ')|title }}</span>

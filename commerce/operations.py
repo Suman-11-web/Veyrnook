@@ -1,20 +1,25 @@
 """Merchant accounts, seller services and the platform owner's workspace."""
+import os
 import re
 
 from django.contrib import messages
-from django.contrib.staticfiles import finders
 from django.core.exceptions import BadRequest, PermissionDenied
 from django.db import IntegrityError, transaction
 from django.db.models import Count, F, Q, Sum
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
-from django.views.decorators.http import require_http_methods, require_POST
+from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from .inventory import save_image
 from .models import AuditEvent, Order, Plan, SellerProfile, User
+from .qr import qr_svg, upi_uri
 from .staff_auth import audit, owner_required, seller_required, sign_in, staff_account
 from .values import currency_amount, integer, valid_email, valid_password, valid_reference
+
+PLATFORM_UPI_ID = os.getenv("PLATFORM_UPI_ID", "8151846367@ybl").strip() or "8151846367@ybl"
+PLATFORM_UPI_NAME = os.getenv("PLATFORM_UPI_NAME", "Veyrnook").strip() or "Veyrnook"
 
 
 @require_http_methods(["GET", "POST"])
@@ -93,10 +98,26 @@ def register(request):
                 return render(request, "registration_submitted.html", {
                     "business_name": business, "requested_plan": plan.name, "payment_required": paid,
                 })
-    if not selected_id:
-        selected_id = plans.values_list("pk", flat=True).first()
-    return render(request, "register.html", {"plans": plans, "selected_plan_id": selected_id,
-                                             "qr_available": bool(finders.find("images/qr.jpeg"))})
+    plan_list = list(plans)
+    if not selected_id or not any(p.pk == selected_id for p in plan_list):
+        selected_id = plan_list[0].pk if plan_list else None
+    selected_plan = next((p for p in plan_list if p.pk == selected_id), None)
+    plan_upi_uris = {
+        p.pk: upi_uri(PLATFORM_UPI_ID, PLATFORM_UPI_NAME, p.price_paise, f"Veyrnook {p.name} plan")
+        for p in plan_list if p.price_paise > 0
+    }
+    return render(request, "register.html", {
+        "plans": plan_list, "selected_plan_id": selected_id, "selected_plan": selected_plan,
+        "platform_upi_id": PLATFORM_UPI_ID, "plan_upi_uris": plan_upi_uris,
+    })
+
+
+@require_GET
+def plan_qr(request, plan_id):
+    plan = get_object_or_404(Plan, pk=plan_id, is_active=True, price_paise__gt=0)
+    uri = upi_uri(PLATFORM_UPI_ID, PLATFORM_UPI_NAME, plan.price_paise, f"Veyrnook {plan.name} plan")
+    return HttpResponse(qr_svg(uri), content_type="image/svg+xml; charset=utf-8",
+                        headers={"Cache-Control": "no-store"})
 
 
 @require_http_methods(["GET", "POST"])
@@ -125,7 +146,8 @@ def seller_application(request):
                 messages.success(request, "Reference submitted for owner review.")
         return redirect("seller_application")
     profile = get_object_or_404(SellerProfile.objects.annotate(
-        requested_plan_name=F("requested_plan__name"), requested_plan_price=F("requested_plan__price_paise")
+        requested_plan_name=F("requested_plan__name"), requested_plan_price=F("requested_plan__price_paise"),
+        requested_plan_interval=F("requested_plan__billing_interval"),
     ), user=user)
     return render(request, "seller_application.html", {"profile": profile, "status": user.status})
 
@@ -188,6 +210,7 @@ def seller_records(profiles):
             "requested_plan_id": profile.requested_plan_id, "payment_plan_id": profile.payment_plan_id,
             "requested_plan": profile.requested_plan.name if profile.requested_plan_id else "",
             "requested_plan_price": profile.requested_plan.price_paise if profile.requested_plan_id else None,
+            "requested_plan_interval": profile.requested_plan.billing_interval if profile.requested_plan_id else "monthly",
             "plan_name": profile.plan.name if profile.plan_id else "", "approved_at": profile.approved_at,
             "payment_reference": profile.payment_reference, "payment_status": profile.payment_status,
             "payment_verified_at": profile.payment_verified_at,
@@ -219,8 +242,12 @@ def owner_sellers(request):
     else:
         status = "all"
     if query:
-        sellers = sellers.filter(Q(user__email__icontains=query) | Q(user__name__icontains=query) |
-                                  Q(business_name__icontains=query) | Q(registration_number__icontains=query))
+        match = (Q(user__email__icontains=query) | Q(user__name__icontains=query) |
+                 Q(business_name__icontains=query) | Q(registration_number__icontains=query))
+        id_query = query.lstrip("#")
+        if id_query.isdigit():
+            match |= Q(user_id=int(id_query))
+        sellers = sellers.filter(match)
     sellers = list(seller_records(sellers.order_by("-user__created_at")))
     sellers.sort(key=lambda s: {"pending": 0, "active": 1}.get(s["status"], 2))
     plans = Plan.objects.filter(is_active=True).order_by("price_paise", "name")

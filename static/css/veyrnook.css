@@ -204,3 +204,12 @@ body :focus-visible{outline:2px solid #665086;outline-offset:3px}
   .vn-404-search .vn-cta{width:100%;justify-content:center}
   .vn-404-actions .vn-cta,.vn-404-secondary{width:100%;justify-content:center}
 }
+
+/* Dynamic plan UPI QR card */
+.vn-plan-qr-box{display:grid;justify-items:center;gap:12px;margin:14px 0 16px}
+.vn-plan-qr-box .platform-plan-qr{width:220px;height:220px;padding:10px;border-radius:18px;background:#fff;border:1px solid var(--vn-line);box-shadow:var(--vn-raised)}
+.vn-plan-qr-meta{display:grid;justify-items:center;gap:8px;text-align:center}
+.vn-plan-qr-meta strong{font-size:15px;color:var(--vn-ink)}
+.vn-plan-upi-pill{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--vn-bg);box-shadow:var(--vn-inset);font-size:12px;color:var(--vn-muted)}
+.vn-plan-upi-pill code{font:600 12px/1.2 ui-monospace,"SFMono-Regular",Menlo,monospace;color:var(--vn-violet)}
+.vn-plan-upi-btn{margin-top:2px}

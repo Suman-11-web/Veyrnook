@@ -22,7 +22,7 @@
         <tbody>{% for seller in applications %}<tr>
           <td><b>{{ seller.name }}</b><small>{{ seller.email }}</small></td>
           <td><b>{{ seller.business_name }}</b><small>#{{ seller.id }} · {{ seller.registration_number or 'No business registration supplied' }}</small></td>
-          <td><b>{{ seller.requested_plan or 'No plan selected' }}</b><small>{{ money(seller.requested_plan_price) }}/month</small></td>
+          <td><b>{{ seller.requested_plan or 'No plan selected' }}</b><small>{{ money(seller.requested_plan_price) }}/{{ seller.requested_plan_interval|replace('ly', '') }}</small></td>
           <td class="payment-reference-cell">
             {% if seller.requested_plan_price %}
               <span class="status-badge" data-status="{{ seller.payment_status }}">{{ seller.payment_status|replace('_',' ')|title }}</span>

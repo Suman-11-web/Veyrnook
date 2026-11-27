@@ -47,6 +47,11 @@
   const planChoices = [...document.querySelectorAll("[data-plan-price]")];
   const paymentReference = document.querySelector("[data-payment-reference]");
   const paymentHelp = document.querySelector("[data-payment-help]");
+  const planQrBox = document.querySelector("[data-plan-qr-box]");
+  const planQrImg = document.querySelector("[data-plan-qr-img]");
+  const planQrAmount = document.querySelector("[data-plan-qr-amount]");
+  const planUpiLink = document.querySelector("[data-plan-upi-link]");
+  const planFreeNote = document.querySelector("[data-plan-free-note]");
   function updatePlanPaymentState() {
     if (!planChoices.length || !paymentReference) return;
     const selected = planChoices.find((choice) => choice.checked);
@@ -57,6 +62,20 @@
       paymentHelp.textContent = paidPlan
         ? "Required for the selected paid plan. Use 8–32 letters or numbers exactly as shown in your UPI app."
         : "Optional for the free Starter plan; leave blank when no payment is due.";
+    }
+    if (planQrBox) planQrBox.hidden = !paidPlan;
+    if (planFreeNote) planFreeNote.hidden = paidPlan;
+    if (paidPlan && selected) {
+      if (planQrImg && selected.dataset.planQrUrl) {
+        planQrImg.src = selected.dataset.planQrUrl;
+        planQrImg.alt = `Dynamic UPI QR code for ${selected.dataset.planName || "selected"} plan`;
+      }
+      if (planQrAmount) {
+        planQrAmount.textContent = `${selected.dataset.planName || ""} · ${selected.dataset.planPriceLabel || ""}`;
+      }
+      if (planUpiLink && selected.dataset.planUpiUri) {
+        planUpiLink.href = selected.dataset.planUpiUri;
+      }
     }
     planChoices.forEach((choice) => choice.closest(".seller-plan-card")?.classList.toggle("selected", choice.checked));
   }

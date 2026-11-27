@@ -21,7 +21,7 @@
           <input class="qr-file-input" type="file" name="upi_qr" accept="image/jpeg,image/png,image/webp" data-image-input>
         </label>
         <div class="seller-qr-preview" data-image-preview {% if not profile.upi_qr_path %}hidden{% endif %}>
-          {% if profile.upi_qr_path %}<img src="{{ asset(profile.upi_qr_path) }}" alt="Your current UPI payment QR" data-current-image>{% else %}<img src="" alt="Selected UPI QR preview">{% endif %}
+          {% if profile.upi_qr_path %}<img src="{{ asset(profile.upi_qr_path) }}" alt="Your current UPI payment QR" data-current-image>{% else %}<img alt="Selected UPI QR preview">{% endif %}
           <span data-image-name>{{ 'Current shop QR code' if profile.upi_qr_path else 'Selected QR preview' }}</span>
         </div>
         <div class="seller-payment-form-actions">

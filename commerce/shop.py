@@ -143,7 +143,7 @@ def marketplace(request):
 @require_GET
 def seller_storefront(request, shop_id):
     shop = get_object_or_404(SellerProfile, user_id=shop_id, user__role="seller", user__status="active")
-    return render(request, "storefront.html", {"shop": shop, "products": _available(request).filter(seller_id=shop_id)})
+    return render(request, "storefront.html", {"shop": shop, "products": list(_available(request).filter(seller_id=shop_id))})
 
 
 @require_GET

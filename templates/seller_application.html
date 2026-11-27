@@ -10,7 +10,7 @@
     <span class="application-status-icon">{% if status == 'pending' %}◷{% else %}✓{% endif %}</span>
     <div><h2>{% if status == 'pending' %}Waiting for owner review{% else %}Seller access is active{% endif %}</h2>
       <p>{% if status == 'pending' %}Your account remains locked while the Veyrnook owner reviews your seller details and plan payment.{% else %}Your account can access its seller workspace.{% endif %}</p>
-      {% if profile.requested_plan_name %}<small>Requested plan: {{ profile.requested_plan_name }} · {{ money(profile.requested_plan_price) }}/month</small>{% endif %}
+      {% if profile.requested_plan_name %}<small>Requested plan: {{ profile.requested_plan_name }} · {{ money(profile.requested_plan_price) }}/{{ (profile.requested_plan_interval or 'monthly')|replace('ly', '') }}</small>{% endif %}
       {% if profile.requested_plan_price %}<p><span class="status-badge" data-status="{{ profile.payment_status }}">Payment {{ profile.payment_status|replace('_',' ')|title }}</span>{% if profile.payment_reference %} · UTR {{ profile.payment_reference }}{% endif %}</p>{% endif %}
       {% if status == 'pending' and profile.requested_plan_price and profile.payment_status != 'verified' %}
         {% if profile.payment_status == 'rejected' %}<p>The UTR was not verified. Check your UPI receipt and submit the correct reference below.</p>{% endif %}
