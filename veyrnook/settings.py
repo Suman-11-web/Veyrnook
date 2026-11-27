@@ -6,8 +6,26 @@ from urllib.parse import parse_qsl, unquote, urlsplit
 from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+
+def _load_dotenv(path):
+    if not path.is_file():
+        return
+    for raw_line in path.read_text(encoding="utf-8").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        key = key.strip()
+        value = value.strip().strip('"').strip("'")
+        if key:
+            os.environ.setdefault(key, value)
+
+
+_load_dotenv(BASE_DIR / ".env")
+
 PRODUCTION = os.getenv("DJANGO_ENV", "development").lower() == "production"
-DEBUG = not PRODUCTION and os.getenv("DJANGO_DEBUG", "1") == "1"
+DEBUG = not PRODUCTION and os.getenv("DJANGO_DEBUG", "0") == "1"
 SECRET_KEY = os.getenv("DJANGO_SECRET_KEY", "" if PRODUCTION else "development-only-veyrnook-test-key")
 if not SECRET_KEY or (PRODUCTION and len(SECRET_KEY) < 50):
     raise ImproperlyConfigured("Set DJANGO_SECRET_KEY to a random secret of at least 50 characters in production.")
@@ -17,8 +35,10 @@ def env_list(name, default=""):
     return [value.strip() for value in os.getenv(name, default).split(",") if value.strip()]
 
 
+_local_hosts = [] if PRODUCTION else ["localhost", "127.0.0.1", "[::1]", "testserver"]
 ALLOWED_HOSTS = list(dict.fromkeys([
-    *env_list("DJANGO_ALLOWED_HOSTS", "" if PRODUCTION else "localhost,127.0.0.1,[::1],testserver"),
+    *env_list("DJANGO_ALLOWED_HOSTS"),
+    *_local_hosts,
     "veyrnook.pythonanywhere.com",
 ]))
 if PRODUCTION and not ALLOWED_HOSTS:
@@ -37,9 +57,12 @@ def database():
             raise ImproperlyConfigured("Production requires a PostgreSQL database.")
         if url:
             raise ImproperlyConfigured("Unset DATABASE_URL to use local SQLite.")
+        sqlite_env = os.getenv("SQLITE_PATH", "").strip()
+        default_sqlite = str(BASE_DIR / "instance" / "veyrnook.sqlite3")
+        sqlite_path = sqlite_env if sqlite_env and Path(sqlite_env).parent.is_dir() else default_sqlite
         return {
             "ENGINE": "django.db.backends.sqlite3",
-            "NAME": os.getenv("SQLITE_PATH", str(BASE_DIR / "instance" / "veyrnook.sqlite3")),
+            "NAME": sqlite_path,
             "OPTIONS": {"transaction_mode": "IMMEDIATE", "timeout": 20},
         }
     if engine not in {"postgres", "postgresql"}:
@@ -90,6 +113,7 @@ APPEND_SLASH = False
 STATIC_URL = "/static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "instance" / "staticfiles"
+WHITENOISE_USE_FINDERS = not PRODUCTION
 MEDIA_URL = "/media/"
 MEDIA_ROOT = Path(os.getenv("DJANGO_MEDIA_ROOT", BASE_DIR / "media"))
 SESSION_COOKIE_HTTPONLY = True
